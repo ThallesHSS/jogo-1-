@@ -1,37 +1,652 @@
-<!DOCTYPE html>
-<!-- saved from url=(0042)https://jsfiddle.net/yankazu/pb2mvcgw/show -->
-<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<html>
+    <head>
+        <title></title>
+        <meta charset="utf-8">
+    </head>
+    <style>
+        * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  user-select: none;
+}
+
+body {
+  background: #090d16;
+  color: #e6edf3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 15px;
+}
+
+.game-container {
+  background: #111622;
+  border: 2px solid #232d3f;
+  border-radius: 16px;
+  max-width: 600px;
+  width: 100%;
+  padding: 25px;
+  box-shadow: 0 0 40px rgba(0, 255, 170, 0.08);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* EFEITOS VISUAIS */
+.screen-flash-red {
+  animation: flashRed 0.4s ease;
+}
+.screen-flash-green {
+  animation: flashGreen 0.4s ease;
+}
+
+@keyframes flashRed {
+  0% { background-color: rgba(255, 71, 87, 0.3); }
+  100% { background-color: transparent; }
+}
+@keyframes flashGreen {
+  0% { background-color: rgba(46, 213, 115, 0.3); }
+  100% { background-color: transparent; }
+}
+
+/* TELA DE CAPA */
+.badge-tag {
+  background: rgba(0, 255, 210, 0.1);
+  color: #00ffd2;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 12px;
+  border: 1px solid rgba(0, 255, 210, 0.3);
+}
+
+.glitch-title {
+  font-size: 2.1rem;
+  color: #00ffd2;
+  text-shadow: 0 0 12px rgba(0,255,210,0.4);
+  margin-bottom: 10px;
+}
+
+.game-subtitle {
+  color: #8b949e;
+  font-size: 0.9rem;
+  margin-bottom: 25px;
+  line-height: 1.4;
+}
+
+.campaign-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.info-card {
+  background: #182232;
+  border: 1px solid #232d3f;
+  padding: 12px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.step-num {
+  font-size: 0.7rem;
+  color: #00ffd2;
+  font-weight: bold;
+  display: block;
+}
+
+.info-card strong {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.info-card small {
+  font-size: 0.75rem;
+  color: #8b949e;
+  line-height: 1.2;
+  display: block;
+}
+
+/* BOTÕES */
+.main-btn {
+  background: #00ffd2;
+  color: #090d16;
+  border: none;
+  padding: 14px 20px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.main-btn:hover {
+  background: #2ed573;
+  box-shadow: 0 0 20px rgba(46, 213, 115, 0.4);
+}
+
+/* MINIGAME CLICKER */
+.section-desc {
+  font-size: 0.85rem;
+  color: #ffa502;
+  margin-bottom: 12px;
+}
+
+.clicker-arena {
+  background: #182232;
+  height: 270px;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #232d3f;
+}
+
+.item-target {
+  position: absolute;
+  font-size: 2.3rem;
+  cursor: pointer;
+  animation: popIn 0.2s ease-out;
+  transition: transform 0.1s;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+
+/* HUD BATALHA */
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  background: #182232;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.highlight-green { color: #2ed573; font-weight: bold; }
+
+.player-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timer-box {
+  color: #ffcc00;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.hp-num {
+  font-size: 0.75rem;
+  color: #8b949e;
+  font-weight: bold;
+}
+
+.enemy-card {
+  background: #182232;
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  border: 1px solid #232d3f;
+}
+
+.enemy-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+#enemy-name {
+  color: #ff4757;
+  font-size: 1rem;
+}
+
+.hp-bar-bg {
+  background: #090d16;
+  height: 12px;
+  width: 110px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #232d3f;
+}
+
+.enemy-card .hp-bar-bg { width: 100%; }
+
+.hp-bar-fill { height: 100%; transition: width 0.3s ease; }
+.player-hp { background: #2ed573; width: 100%; }
+.enemy-hp { background: #ff4757; width: 100%; }
+
+.question-box {
+  background: #182232;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  border: 1px solid #232d3f;
+}
+
+.badge {
+  background: #2f3542;
+  color: #ffa502;
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+#question-text {
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+  min-height: 40px;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+button.opt-btn {
+  background: #111622;
+  color: #e6edf3;
+  border: 1px solid #232d3f;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  text-align: left;
+  transition: 0.2s;
+}
+
+button.opt-btn:hover {
+  border-color: #00ffd2;
+  background: #1c2638;
+}
+
+#battle-log {
+  font-size: 0.85rem;
+  min-height: 20px;
+  color: #ffa502;
+  font-weight: bold;
+}
+
+.hidden { display: none !important; }
+    </style>
+    <body>
+<div class="game-container">
+  
+  <!-- TELA DE CAPA -->
+  <div id="start-screen" class="screen">
+    <div class="badge-tag">PROJECT E-WASTE • 2º ANO EM</div>
+    <h1 class="glitch-title">ECO-WARRIOR: TITAN FALL</h1>
+    <p class="game-subtitle">Uma jornada interativa sobre Logística Reversa, Química de Metais e Sustentabilidade Tecnológica.</p>
     
+    <div class="campaign-info">
+      <div class="info-card">
+        <span class="step-num">FASE 1</span>
+        <strong>Coleta Rápida</strong>
+        <small>Colete e-waste em 20s para gerar HP Bônus</small>
+      </div>
+      <div class="info-card">
+        <span class="step-num">FASE 2</span>
+        <strong>Batalha de Bosses</strong>
+        <small>Enfrente 5 vilões com perguntas avançadas</small>
+      </div>
+    </div>
+
+    <button id="start-campaign-btn" class="main-btn">INICIAR CAMPANHA ⚔️</button>
+  </div>
+
+  <!-- FASE 1: MINIGAME CLICKER -->
+  <div id="clicker-screen" class="screen hidden">
+    <header class="game-header">
+      <div>ESCUDO GERADO: <strong id="clicker-score" class="highlight-green">0 HP</strong></div>
+      <div class="timer-box">⏱️ <span id="clicker-timer">20</span>s</div>
+    </header>
+    <p class="section-desc">FASE 1: Clique APENAS no <strong>LIXO ELETRÔNICO</strong> para carregar seus escudos!</p>
     
-    <meta http-equiv="edit-Type" edit="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>JSFiddle</title>
+    <div id="clicker-arena" class="clicker-arena"></div>
+  </div>
 
-    <script type="text/javascript">
-      var slug = "pb2mvcgw"
-    </script>
+  <!-- FASE 2: QUIZ BATALHA -->
+  <div id="battle-screen" class="screen hidden">
+    <header class="game-header">
+      <div class="player-stats">
+        <span>Sua Vida:</span>
+        <div class="hp-bar-bg"><div id="player-hp-bar" class="hp-bar-fill player-hp"></div></div>
+        <span id="player-hp-text" class="hp-num">100 HP</span>
+      </div>
+      <div class="timer-box">⏱️ <span id="timer">15</span>s</div>
+    </header>
 
-    <link rel="stylesheet" href="./JSFiddle_files/dist-standalone-DAv05dX8.css">
-    <link rel="icon" href="https://jsfiddle.net/img/favicon.png">
-  </head>
-  <body id="sylvester-standalone">
-    <iframe name="result" allow="camera *; display-capture *; geolocation *; microphone *; web-share *; clipboard-write *; clipboard-read *; summarizer *;" sandbox="allow-downloads allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts allow-top-navigation-by-user-activation allow-clipboard-read allow-clipboard-write" allowfullscreen="true" allowtransparency="true" allowpaymentrequest="true" frameborder="0" src="./JSFiddle_files/saved_resource.html" loading="lazy">
-    </iframe>
+    <div class="enemy-card">
+      <div class="enemy-info">
+        <h2 id="enemy-name">Inimigo...</h2>
+        <span id="diff-badge" class="badge">Nível 1</span>
+      </div>
+      <div class="hp-bar-bg"><div id="enemy-hp-bar" class="hp-bar-fill enemy-hp"></div></div>
+    </div>
 
-    <a class="toEditor" href="https://jsfiddle.net/yankazu/pb2mvcgw/" target="_blank">
-      <svg height="20px" viewBox="0 0 46 33">
-        <g stroke-width="2.5" fill="none" fill-rule="evenodd">
-          <path d="M23.4888889,20.543316 C21.4404656,18.4187374 19.0750303,15.6666667 16.4832014,15.6666667 C13.8721947,15.6666667 11.7555556,17.6366138 11.7555556,20.0666667 C11.7555556,22.4967196 13.8721947,24.4666667 16.4832014,24.4666667 C18.8347252,24.4666667 19.9845474,23.0125628 20.6429148,22.312473" id="Oval-1" stroke-linecap="round"></path>
-          <path d="M22.5111111,19.5900174 C24.5595344,21.7145959 26.9249697,24.4666667 29.5167986,24.4666667 C32.1278053,24.4666667 34.2444444,22.4967196 34.2444444,20.0666667 C34.2444444,17.6366138 32.1278053,15.6666667 29.5167986,15.6666667 C27.1652748,15.6666667 26.0154526,17.1207706 25.3570852,17.8208603" id="Oval-1-Copy" stroke-linecap="round"></path>
-          <path d="M45,22.7331459 C45,19.1499462 42.7950446,16.079593 39.6628004,14.7835315 C39.6774469,14.5246474 39.7003932,14.2674038 39.7003932,14.0035978 C39.7003932,6.82243304 33.8412885,1 26.611593,1 C21.3985635,1 16.9102123,4.03409627 14.8051788,8.41527616 C13.7828502,7.62878013 12.503719,7.15547161 11.1134367,7.15547161 C7.77825654,7.15547161 5.07450503,9.84159999 5.07450503,13.1544315 C5.07450503,13.7760488 5.16938207,14.3779791 5.3477444,14.9418479 C2.74863428,16.4787471 1,19.2867709 1,22.5105187 C1,27.3287502 4.89630545,31.2367856 9.72803666,31.31094 L36.3341301,31.3109406 C41.1201312,31.3406346 45,27.4870665 45,22.7331459 L45,22.7331459 Z" stroke-linejoin="round"></path>
-        </g>
-      </svg>
-      Edit in JSFiddle
-    </a>
+    <div class="question-box">
+      <p id="question-text">Pergunta...</p>
+      <div id="options-container" class="options-grid"></div>
+    </div>
 
-    
+    <div id="battle-log"></div>
+  </div>
 
-  <script type="module" src="./JSFiddle_files/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;0ab02cedda344e8e92c485f151ebe080&quot;,&quot;r&quot;:1}" crossorigin="anonymous"></script>
+  <!-- TELA FINAL -->
+  <div id="result-screen" class="screen hidden">
+    <h2 id="result-title"></h2>
+    <p id="result-desc"></p>
+    <button id="restart-btn" class="main-btn">JOGAR NOVAMENTE 🔄</button>
+  </div>
 
+</div>
+</body>
+<script>
+    const eWasteItems = [
+  { icon: "📱", isEwaste: true },
+  { icon: "💻", isEwaste: true },
+  { icon: "🔋", isEwaste: true },
+  { icon: "🖥️", isEwaste: true },
+  { icon: "⌨️", isEwaste: true },
+  { icon: "🕹️", isEwaste: true }
+];
 
-</body></html>
+const trashItems = [
+  { icon: "🍎", isEwaste: false },
+  { icon: "🍌", isEwaste: false },
+  { icon: "📦", isEwaste: false },
+  { icon: "🥤", isEwaste: false }
+];
+
+// Perguntas com Nível de Exigência para 2º Ano EM
+const stages = [
+  {
+    enemy: "⚡ Placa PCB com Halogênio",
+    diff: "Nível 1 - Química / E-waste",
+    question: "Por que a queima descontrolada de placas com retardantes de chama bromados é nociva?",
+    options: [
+      "Sintetiza dioxinas e furanos, compostos organoclorados bioacumulativos",
+      "Libera apenas gás oxigênio puro e cinzas de cobre reciclável",
+      "Causa uma reação endotérmica que resfria a troposfera"
+    ],
+    correct: 0,
+    time: 15
+  },
+  {
+    enemy: "🔋 Célula de Íon-Lítio Danificada",
+    diff: "Nível 2 - Riscos Ambientais",
+    question: "Qual o risco imediato do descarte de baterias de Lítio em aterros sanitários comuns?",
+    options: [
+      "Vazamento de gás hélio inofensivo",
+      "Fuga térmica (Thermal Runaway), desencadeando incêndios químicos",
+      "Radiação gama de longo alcance"
+    ],
+    correct: 1,
+    time: 15
+  },
+  {
+    enemy: "⛏️ Unidade de Mineração Urbana",
+    diff: "Nível 3 - Processos Sustentáveis",
+    question: "A extração ecológica de metais nobres do e-waste usando microorganismos chama-se:",
+    options: [
+      "Pirometalurgia de Choque",
+      "Biolixiviação (Bio-leaching)",
+      "Eletrólise Plasmática"
+    ],
+    correct: 1,
+    time: 12
+  },
+  {
+    enemy: "📜 Guardião da Legislação PNRS",
+    diff: "Nível 4 - Legislação (Lei 12.305/10)",
+    question: "Como a Lei Nacional de Resíduos Sólidos define a responsabilidade sobre o lixo eletrônico?",
+    options: [
+      "Exclusiva do comprador final após a aquisição",
+      "Exclusiva dos municípios onde o lixo é recolhido",
+      "Compartilhada entre fabricantes, distribuidores, comerciantes e consumidores"
+    ],
+    correct: 2,
+    time: 12
+  },
+  {
+    enemy: "🌌 CHEFÃO: E-Waste Singularity",
+    diff: "Nível 5 - CHEFÃO FINAL",
+    question: "Para conter a obsolescência programada e viabilizar a Economia Circular, exige-se:",
+    options: [
+      "Eco-design focado na modularidade, reparabilidade e Logística Reversa",
+      "Incineração de 100% dos resíduos digitais para gerar energia",
+      "Proibição total da fabricação de novos computadores"
+    ],
+    correct: 0,
+    time: 10
+  }
+];
+
+// Estado do Jogo
+let bonusHp = 0;
+let playerMaxHp = 100;
+let playerHp = 100;
+let enemyHp = 100;
+
+let clickerTime = 20;
+let clickerInterval = null;
+let spawnInterval = null;
+
+let currentStage = 0;
+let quizTimer = 0;
+let quizInterval = null;
+
+const gameContainer = document.querySelector(".game-container");
+
+// Iniciar Campanha
+document.getElementById("start-campaign-btn").onclick = startStage1;
+document.getElementById("restart-btn").onclick = resetToMenu;
+
+/* --- FASE 1: CLICKER --- */
+function startStage1() {
+  bonusHp = 0;
+  clickerTime = 20;
+  
+  document.getElementById("start-screen").classList.add("hidden");
+  document.getElementById("clicker-screen").classList.remove("hidden");
+  document.getElementById("clicker-score").innerText = "0 HP";
+  document.getElementById("clicker-timer").innerText = clickerTime;
+
+  spawnItem();
+  spawnInterval = setInterval(spawnItem, 650);
+
+  clickerInterval = setInterval(() => {
+    clickerTime--;
+    document.getElementById("clicker-timer").innerText = clickerTime;
+
+    if (clickerTime <= 0) {
+      endStage1();
+    }
+  }, 1000);
+}
+
+function spawnItem() {
+  const arena = document.getElementById("clicker-arena");
+  const isEwaste = Math.random() > 0.35;
+  const pool = isEwaste ? eWasteItems : trashItems;
+  const item = pool[Math.floor(Math.random() * pool.length)];
+
+  const el = document.createElement("div");
+  el.classList.add("item-target");
+  el.innerText = item.icon;
+
+  el.style.left = (Math.random() * 80 + 5) + "%";
+  el.style.top = (Math.random() * 70 + 5) + "%";
+
+  el.onclick = () => {
+    if (item.isEwaste) {
+      bonusHp += 10;
+      triggerFlash("green");
+    } else {
+      bonusHp = Math.max(0, bonusHp - 5);
+      triggerFlash("red");
+    }
+    document.getElementById("clicker-score").innerText = `+${bonusHp} HP`;
+    el.remove();
+  };
+
+  arena.appendChild(el);
+  setTimeout(() => { if (arena.contains(el)) el.remove(); }, 1100);
+}
+
+function endStage1() {
+  clearInterval(clickerInterval);
+  clearInterval(spawnInterval);
+  document.getElementById("clicker-arena").innerHTML = "";
+
+  document.getElementById("clicker-screen").classList.add("hidden");
+  startStage2();
+}
+
+/* --- FASE 2: BATALHA --- */
+function startStage2() {
+  currentStage = 0;
+  playerMaxHp = 100 + bonusHp;
+  playerHp = playerMaxHp;
+
+  document.getElementById("battle-screen").classList.remove("hidden");
+  loadQuizStage();
+}
+
+function loadQuizStage() {
+  if (currentStage >= stages.length) {
+    winCampaign();
+    return;
+  }
+
+  enemyHp = 100;
+  updateHpUI();
+  document.getElementById("battle-log").innerText = "";
+
+  const q = stages[currentStage];
+  document.getElementById("enemy-name").innerText = q.enemy;
+  document.getElementById("diff-badge").innerText = q.diff;
+  document.getElementById("question-text").innerText = q.question;
+
+  const optionsContainer = document.getElementById("options-container");
+  optionsContainer.innerHTML = "";
+
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.classList.add("opt-btn");
+    btn.innerText = `${String.fromCharCode(65 + idx)}) ${opt}`;
+    btn.onclick = () => checkAnswer(idx);
+    optionsContainer.appendChild(btn);
+  });
+
+  startQuizTimer(q.time);
+}
+
+function startQuizTimer(sec) {
+  clearInterval(quizInterval);
+  quizTimer = sec;
+  document.getElementById("timer").innerText = quizTimer;
+
+  quizInterval = setInterval(() => {
+    quizTimer--;
+    document.getElementById("timer").innerText = quizTimer;
+
+    if (quizTimer <= 0) {
+      clearInterval(quizInterval);
+      document.getElementById("battle-log").innerText = "⏰ TEMPO ESGOTADO! O Boss atacou!";
+      applyDamage(30);
+    }
+  }, 1000);
+}
+
+function checkAnswer(idx) {
+  clearInterval(quizInterval);
+  const q = stages[currentStage];
+
+  if (idx === q.correct) {
+    triggerFlash("green");
+    document.getElementById("battle-log").innerText = "💥 ATAQUE CRÍTICO! Resposta correta!";
+    enemyHp = 0;
+    updateHpUI();
+
+    setTimeout(() => {
+      currentStage++;
+      loadQuizStage();
+    }, 1100);
+  } else {
+    triggerFlash("red");
+    document.getElementById("battle-log").innerText = "❌ ERROU! Contra-ataque sofrido!";
+    applyDamage(25);
+  }
+}
+
+function applyDamage(dmg) {
+  playerHp = Math.max(0, playerHp - dmg);
+  updateHpUI();
+
+  if (playerHp === 0) {
+    setTimeout(gameOver, 700);
+  } else {
+    setTimeout(() => {
+      startQuizTimer(stages[currentStage].time);
+    }, 1100);
+  }
+}
+
+function updateHpUI() {
+  const pPct = (playerHp / playerMaxHp) * 100;
+  document.getElementById("player-hp-bar").style.width = pPct + "%";
+  document.getElementById("player-hp-text").innerText = `${playerHp}/${playerMaxHp} HP`;
+  document.getElementById("enemy-hp-bar").style.width = enemyHp + "%";
+}
+
+function triggerFlash(color) {
+  const cls = color === "green" ? "screen-flash-green" : "screen-flash-red";
+  gameContainer.classList.add(cls);
+  setTimeout(() => gameContainer.classList.remove(cls), 400);
+}
+
+/* --- TELAS DE FIM --- */
+function winCampaign() {
+  clearInterval(quizInterval);
+  document.getElementById("battle-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.remove("hidden");
+
+  document.getElementById("result-title").innerText = "🏆 CAMPANHA CONCLUÍDA!";
+  document.getElementById("result-title").style.color = "#00ffd2";
+  document.getElementById("result-desc").innerText = `Você coletou escudos no Minigame e derrotou todos os Bosses com ${playerHp} de HP restante!`;
+}
+
+function gameOver() {
+  clearInterval(quizInterval);
+  document.getElementById("battle-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.remove("hidden");
+
+  document.getElementById("result-title").innerText = "💀 GAME OVER";
+  document.getElementById("result-title").style.color = "#ff4757";
+  document.getElementById("result-desc").innerText = "Sua vida zerou antes de superar o e-waste. Tente coletar mais escudos na Fase 1 e tente de novo!";
+}
+
+function resetToMenu() {
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("start-screen").classList.remove("hidden");
+}
+</script>
+</html>
